@@ -1,0 +1,61 @@
+// Defines database models for Recruitment Management System
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int           @id @default(autoincrement())
+  name            String
+  email           String        @unique
+  password        String
+  userType        String        @default("Applicant") // Applicant or Admin
+  profileHeadline String?
+  address         String?
+  createdAt       DateTime      @default(now())
+  profile         Profile?
+  jobsPosted      Job[]
+  applications    Application[]
+}
+
+model Profile {
+  id              Int     @id @default(autoincrement())
+  userId          Int     @unique
+  resumeFileAddr  String?
+  skills          String?
+  education       String?
+  experience      String?
+  name            String?
+  email           String?
+  phone           String?
+  user            User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Job {
+  id                Int           @id @default(autoincrement())
+  title             String
+  description       String
+  companyName       String
+  postedOn          DateTime      @default(now())
+  totalApplications Int           @default(0)
+  postedById        Int
+  postedBy          User          @relation(fields: [postedById], references: [id])
+  applications      Application[]
+}
+
+model Application {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  jobId     Int
+  status    String   @default("Pending")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+}
